@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: MIT
-pragma solidity 0.8.13;
+pragma solidity ^0.8.13;
 
 import "@openzeppelin-upgradeable/contracts/access/OwnableUpgradeable.sol";
 import "@openzeppelin-upgradeable/contracts/proxy/utils/Initializable.sol";
 import "@openzeppelin-upgradeable/contracts/proxy/utils/UUPSUpgradeable.sol";
 import "@openzeppelin-upgradeable/contracts/security/PausableUpgradeable.sol";
 
-import "./interfaces/IeETH.sol";
-import "./interfaces/IMembershipManagerV0.sol";
-import "./interfaces/IMembershipNFT.sol";
-import "./interfaces/ILiquidityPool.sol";
+import "../interfaces/IeETH.sol";
+import "../interfaces/IMembershipManagerV0.sol";
+import "../interfaces/IMembershipNFT.sol";
+import "../interfaces/ILiquidityPool.sol";
 
-import "./libraries/GlobalIndexLibrary.sol";
+import "../libraries/GlobalIndexLibrary.sol";
 
 
 contract MembershipManagerV0 is Initializable, OwnableUpgradeable, PausableUpgradeable, UUPSUpgradeable, IMembershipManagerV0 {
