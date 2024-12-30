@@ -27,7 +27,7 @@ import "./RoleRegistry.sol";
     - It has the exit fee as a percentage of the total amount redeemed.
     - It has a rate limiter to limit the total amount that can be redeemed in a given time period.
 */
-contract EtherFiWithdrawalBuffer is Initializable, OwnableUpgradeable, PausableUpgradeable, ReentrancyGuardUpgradeable, UUPSUpgradeable {
+contract EtherFiRedemptionManager is Initializable, OwnableUpgradeable, PausableUpgradeable, ReentrancyGuardUpgradeable, UUPSUpgradeable {
     using SafeERC20 for IERC20;
     using Math for uint256;
 
@@ -83,8 +83,8 @@ contract EtherFiWithdrawalBuffer is Initializable, OwnableUpgradeable, PausableU
      * @param owner The address of the owner of the eETH.
      */
     function redeemEEth(uint256 eEthAmount, address receiver, address owner) public whenNotPaused nonReentrant {
-        require(eEthAmount <= eEth.balanceOf(owner), "EtherFiWithdrawalBuffer: Insufficient balance");
-        require(canRedeem(eEthAmount), "EtherFiWithdrawalBuffer: Exceeded total redeemable amount");
+        require(eEthAmount <= eEth.balanceOf(owner), "EtherFiRedemptionManager: Insufficient balance");
+        require(canRedeem(eEthAmount), "EtherFiRedemptionManager: Exceeded total redeemable amount");
 
         uint256 beforeEEthAmount = eEth.balanceOf(address(this));
         IERC20(address(eEth)).safeTransferFrom(owner, address(this), eEthAmount);
@@ -103,8 +103,8 @@ contract EtherFiWithdrawalBuffer is Initializable, OwnableUpgradeable, PausableU
     function redeemWeEth(uint256 weEthAmount, address receiver, address owner) public whenNotPaused nonReentrant {
         uint256 eEthShares = weEthAmount;
         uint256 eEthAmount = liquidityPool.amountForShare(eEthShares);
-        require(weEthAmount <= weEth.balanceOf(owner), "EtherFiWithdrawalBuffer: Insufficient balance");
-        require(canRedeem(eEthAmount), "EtherFiWithdrawalBuffer: Exceeded total redeemable amount");
+        require(weEthAmount <= weEth.balanceOf(owner), "EtherFiRedemptionManager: Insufficient balance");
+        require(canRedeem(eEthAmount), "EtherFiRedemptionManager: Exceeded total redeemable amount");
 
         uint256 beforeEEthAmount = eEth.balanceOf(address(this));
         IERC20(address(weEth)).safeTransferFrom(owner, address(this), weEthAmount);
@@ -149,8 +149,8 @@ contract EtherFiWithdrawalBuffer is Initializable, OwnableUpgradeable, PausableU
         
         // To Receiver by transferring ETH
         (bool success, ) = receiver.call{value: ethReceived, gas: 100_000}("");
-        require(success, "EtherFiWithdrawalBuffer: Transfer failed");
-        require(address(liquidityPool).balance == prevLpBalance - ethReceived, "EtherFiWithdrawalBuffer: Invalid liquidity pool balance");
+        require(success, "EtherFiRedemptionManager: Transfer failed");
+        require(address(liquidityPool).balance == prevLpBalance - ethReceived, "EtherFiRedemptionManager: Invalid liquidity pool balance");
 
         emit Redeemed(receiver, ethAmount, eEthFeeAmountToTreasury, eEthAmountToReceiver);
     }
@@ -269,7 +269,7 @@ contract EtherFiWithdrawalBuffer is Initializable, OwnableUpgradeable, PausableU
     }
 
     function _hasRole(bytes32 role, address account) internal view returns (bool) {
-        require(roleRegistry.hasRole(role, account), "EtherFiWithdrawalBuffer: Unauthorized");
+        require(roleRegistry.hasRole(role, account), "EtherFiRedemptionManager: Unauthorized");
     }
 
     modifier hasRole(bytes32 role) {
